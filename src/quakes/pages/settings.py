@@ -11,3 +11,4 @@ layout = html.Div(
         html.P("Sample page. No settings yet."),
     ]
 )
+
