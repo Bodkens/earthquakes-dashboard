@@ -1,0 +1,15 @@
+[project]
+name = "quakes"
+version = "0.1.0"
+description = "Earthquake dashboard built with Plotly Dash"
+requires-python = ">=3.12"
+dependencies = [
+    "dash>=4.0",
+]
+
+[project.scripts]
+quakes = "quakes.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
