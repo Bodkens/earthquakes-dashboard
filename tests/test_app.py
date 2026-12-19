@@ -1,12 +1,12 @@
 """Tests for starting the app, the page frame and the shared filters."""
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from typing import Any
 
 import pandas as pd
 import pytest
 from dash import Dash
-from dash._callback_context import context_value
-from dash._utils import AttributeDict
 
 from quakes import app as app_module
 from quakes.data import repository
@@ -104,17 +104,32 @@ def test_slider_value_is_rounded(app: Dash) -> None:
     assert count(min_magnitude=2.4000000000000004) == count(min_magnitude=2.4) == "11"
 
 
-def test_magnitude_label() -> None:
+def test_magnitude_label(triggered: Callable[..., AbstractContextManager[None]]) -> None:
     """The label follows the handle while it moves, and the value after Reset."""
 
     def label(changed: str) -> str:
         """Return the label after one property of the slider has changed."""
-        triggered = [{"prop_id": f"filter-magnitude.{changed}", "value": None}]
-        token = context_value.set(AttributeDict(triggered_inputs=triggered))
-        try:
+        with triggered(f"filter-magnitude.{changed}"):
             return app_module.show_magnitude(-1.2, 4.5)
-        finally:
-            context_value.reset(token)
 
     assert label("drag_value") == "−1.2"
     assert label("value") == "4.5"
+
+
+def test_theme_script_comes_first(app: Dash) -> None:
+    """The theme is set before the page is drawn, by a script that is loaded only once."""
+    client = app.server.test_client()
+    page = client.get("/").text
+    assert page.count("theme.js") == 1
+    assert page.index("theme.js") < page.index("</head>")
+    assert client.get("/assets/theme.js").status_code == 200
+
+
+def test_settings_are_kept_in_the_browser(app: Dash) -> None:
+    """Only the settings are saved in local storage, with the defaults at first."""
+    stores = {
+        part.id: part for part in app.layout.children if getattr(part, "_type", "") == "Store"
+    }
+    assert stores["settings"].storage_type == "local"
+    assert stores["settings"].data == {"theme": "system", "timezone": "utc", "units": "km"}
+    assert not hasattr(stores["filters"], "storage_type")

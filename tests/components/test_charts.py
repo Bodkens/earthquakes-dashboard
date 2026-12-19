@@ -4,13 +4,16 @@ import pandas as pd
 import pytest
 
 from quakes.components.charts import (
-    DEPTH_BANDS,
+    DARK_DEPTH_COLORS,
+    LIGHT_DEPTH_COLORS,
     VIEWS,
     depth_colors,
+    depth_labels,
     dot_size,
     highlight_trace,
     map_figure,
 )
+from quakes.components.display import Display
 from quakes.data.filters import AREAS, WORLD
 
 
@@ -37,9 +40,18 @@ def test_hover_text(events: pd.DataFrame) -> None:
 
 def test_depth_colors() -> None:
     """Depths of exactly 70 and 300 km belong to the deeper band."""
-    shallow, middle, deep = (color for _, _, color in DEPTH_BANDS)
     depths = pd.Series([-3.0, 69.9, 70.0, 299.9, 300.0, 650.0])
-    assert list(depth_colors(depths)) == [shallow, shallow, middle, middle, deep, deep]
+    for dark, palette in ((False, LIGHT_DEPTH_COLORS), (True, DARK_DEPTH_COLORS)):
+        shallow, middle, deep = palette
+        expected = [shallow, shallow, middle, middle, deep, deep]
+        # The bands are the same in miles.
+        assert list(depth_colors(depths, Display(dark=dark, units="mi"))) == expected
+
+
+def test_depth_labels() -> None:
+    """The limits of the bands are converted to the chosen units."""
+    assert depth_labels(Display()) == ("under 70 km", "70–300 km", "300 km and deeper")
+    assert depth_labels(Display(units="mi")) == ("under 43 mi", "43–186 mi", "186 mi and deeper")
 
 
 def test_dot_size() -> None:
@@ -63,6 +75,26 @@ def test_highlight(events: pd.DataFrame) -> None:
     assert (highlight.lat, highlight.lon) == ((-30.0,), (-177.0,))
     assert highlight.marker.size > dot_size(6.0)
     assert len(highlight_trace(None).lat) == 0
+
+
+def test_hover_text_follows_display(events: pd.DataFrame) -> None:
+    """The time and depth follow the settings, but the place keeps its kilometers."""
+    dots = map_figure(events, WORLD, None, Display(timezone="Europe/Prague", units="mi")).data[1]
+    assert dict(zip(dots.customdata, dots.text))["e08"] == (
+        "100 km E of Sendai, Japan<br>4 May 2025, 01:59 (Prague)"
+        "<br>Magnitude 4.5, depth 24.9 mi"
+    )
+
+
+def test_theme(events: pd.DataFrame) -> None:
+    """Each theme has its own map, dot colors and highlight."""
+    event = events.iloc[0]
+    light, dark = (map_figure(events, WORLD, event, Display(dark=dark)) for dark in (False, True))
+    assert light.layout.map.style == "carto-positron"
+    assert dark.layout.map.style == "carto-darkmatter"
+    assert set(light.data[1].marker.color) <= set(LIGHT_DEPTH_COLORS)
+    assert set(dark.data[1].marker.color) <= set(DARK_DEPTH_COLORS)
+    assert light.data[0].marker.color != dark.data[0].marker.color
 
 
 def test_empty_table(events: pd.DataFrame) -> None:

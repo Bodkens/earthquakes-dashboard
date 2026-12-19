@@ -1,6 +1,8 @@
 """Tests for the callbacks of the Map page."""
 
 import sys
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 from types import ModuleType
 
 import pytest
@@ -52,6 +54,33 @@ def test_click_selects_event(page: ModuleType) -> None:
     (operation,) = figure.to_plotly_json()["operations"]
     assert operation["location"] == ["data", 0]
     assert operation["params"]["value"].lat == (-24.0,)
+
+
+def test_display_settings(page: ModuleType) -> None:
+    """The map, legend and card all follow the display settings."""
+    store = {"dark": True, "timezone": "Europe/Prague", "units": "mi"}
+    shown = page.show_events(None, store)
+    assert shown["figure"].layout.map.style == "carto-darkmatter"
+    assert "43–186 mi" in str(shown["legend"])
+    assert "Time (Prague)" in str(shown["event"])
+    card, _ = page.select_event({"points": [{"customdata": "e09"}]}, store)
+    assert "Time (Prague)" in str(card)
+
+
+def test_clicked_event_survives_display_change(
+    page: ModuleType, triggered: Callable[..., AbstractContextManager[None]]
+) -> None:
+    """A new theme keeps the clicked event, but new filters select the strongest one."""
+    click = {"points": [{"customdata": "e09"}]}
+    with triggered("display.data"):
+        shown = page.show_events(None, {"dark": True}, click)
+    assert "south of the Fiji Islands" in str(shown["event"])
+    assert shown["figure"].data[0].lat == (-24.0,)
+    assert shown["click"] is no_update
+    with triggered("filters.data", "display.data"):
+        shown = page.show_events(None, {"dark": True}, click)
+    assert "Kermadec Islands region" in str(shown["event"])
+    assert shown["click"] is None
 
 
 @pytest.mark.parametrize("click", [None, {"points": [{"customdata": "unknown"}]}])

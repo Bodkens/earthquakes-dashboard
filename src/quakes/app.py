@@ -5,8 +5,9 @@ from datetime import date
 from typing import Any
 
 import dash
-from dash import Dash, Input, Output, ctx, dcc, html
+from dash import ClientsideFunction, Dash, Input, Output, ctx, dcc, html
 
+from quakes.components.display import DEFAULT_SETTINGS
 from quakes.components.filter_bar import (
     BAR_ID,
     COUNT_ID,
@@ -26,12 +27,21 @@ from quakes.data.loader import DataUnavailableError, load_events
 from quakes.data.repository import DataRepository, get_repository, set_repository
 
 STORE_ID = "filters"
+SETTINGS_ID = "settings"
+DISPLAY_ID = "display"
+DEVICE_THEME_ID = "device-theme"
+THEME_SCRIPT = "theme.js"
 
 
 def create_app() -> Dash:
     """Load the data, then create the Dash app."""
     set_repository(DataRepository(load_events()))
-    app = Dash(__name__, use_pages=True, title="Earthquakes dashboard")
+    app = Dash(
+        __name__, use_pages=True, title="Earthquakes dashboard", assets_ignore=THEME_SCRIPT
+    )
+    # Dash loads scripts after the page is drawn, which would show a light page before a dark one.
+    script = f'<script src="{app.get_asset_url(THEME_SCRIPT)}"></script>'
+    app.index_string = app.index_string.replace("{%css%}", script + "\n        {%css%}")
     app.layout = page_frame(*get_repository().date_range())
     register_callbacks(app)
     return app
@@ -43,6 +53,9 @@ def page_frame(first_day: date, last_day: date) -> html.Div:
         [
             dcc.Location(id="url"),
             dcc.Store(id=STORE_ID, data=default_values(first_day, last_day)),
+            dcc.Store(id=SETTINGS_ID, data=DEFAULT_SETTINGS, storage_type="local"),
+            dcc.Store(id=DISPLAY_ID),
+            dcc.Store(id=DEVICE_THEME_ID),
             html.Nav(id="navigation"),
             html.H1(id="page-title"),
             filter_bar(first_day, last_day),
@@ -57,7 +70,7 @@ def page_frame(first_day: date, last_day: date) -> html.Div:
 
 
 def register_callbacks(app: Dash) -> None:
-    """Connect the filter bar and the page frame.
+    """Connect the filter bar, the page frame and the display settings.
 
     The callbacks belong to this app. Dash would give global ones only to the first app created.
     """
@@ -90,6 +103,12 @@ def register_callbacks(app: Dash) -> None:
         Input(MAGNITUDE_ID, "value"),
         prevent_initial_call=True,
     )(show_magnitude)
+    app.clientside_callback(
+        ClientsideFunction("display", "resolve"),
+        Output(DISPLAY_ID, "data"),
+        Input(SETTINGS_ID, "data"),
+        Input(DEVICE_THEME_ID, "data"),
+    )
 
 
 def show_page(pathname: str | None) -> tuple[list[dcc.Link], str, bool]:

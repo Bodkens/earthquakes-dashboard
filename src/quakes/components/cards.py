@@ -3,23 +3,23 @@
 import pandas as pd
 from dash import html
 
-from quakes.components.charts import DEPTH_BANDS, dot_size
+from quakes.components.charts import depth_labels, depth_palette, dot_size
+from quakes.components.display import Display, format_depth, format_number, format_time
 
 LEGEND_MAGNITUDES = ((4.5, "4.5"), (5, "5"), (6, "6"), (7, "7+"))
 
 
-def event_card(event: pd.Series) -> html.Div:
+def event_card(event: pd.Series, display: Display = Display()) -> html.Div:
     """Return the details of one event."""
-    time = event["time_utc"]
     details = {
-        "Time (UTC)": f"{time.day} {time:%B %Y, %H:%M}",
-        "Depth": _number(event["depth_km"], 1) + " km",
-        "Latitude": _number(event["latitude"], 3),
-        "Longitude": _number(event["longitude"], 3),
+        f"Time ({display.city})": format_time(event["time_utc"], display),
+        "Depth": format_depth(event["depth_km"], display),
+        "Latitude": format_number(event["latitude"], 3),
+        "Longitude": format_number(event["longitude"], 3),
     }
     return html.Div(
         [
-            html.Div(f"M {_number(event['mag'], 1)}", className="event-magnitude"),
+            html.Div(f"M {format_number(event['mag'], 1)}", className="event-magnitude"),
             html.Div(event["place"], className="event-place"),
             html.Dl(
                 [
@@ -54,9 +54,12 @@ def region_bars(counts: pd.Series) -> html.Div:
     )
 
 
-def map_legend() -> html.Div:
+def map_legend(display: Display = Display()) -> html.Div:
     """Return the meaning of the dot colors and sizes."""
-    depths = [_legend_item(label, 11, color) for label, _, color in DEPTH_BANDS]
+    depths = [
+        _legend_item(label, 11, color)
+        for label, color in zip(depth_labels(display), depth_palette(display))
+    ]
     magnitudes = [
         _legend_item(label, float(dot_size(magnitude))) for magnitude, label in LEGEND_MAGNITUDES
     ]
@@ -86,8 +89,3 @@ def _legend_item(label: str, size: float, color: str | None = None) -> html.Span
     if color is not None:
         style["background"] = color
     return html.Span([html.Span(className="legend-dot", style=style), label], className="legend-item")
-
-
-def _number(value: float, decimals: int) -> str:
-    """Return a number with a real minus sign."""
-    return f"{value:.{decimals}f}".replace("-", "−")

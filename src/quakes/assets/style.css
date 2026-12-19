@@ -1,6 +1,9 @@
-/* Shared styles. Colors are variables so that a dark theme can replace them. */
+/* Shared styles. Colors are variables. The theme classes let a preview use either theme. */
 
-:root {
+:root,
+.theme-light {
+  color-scheme: light;
+
   --page: #f7f6f2;
   --surface: #ffffff;
   --text: #1a1a22;
@@ -10,13 +13,51 @@
   --track: #efeee9;
   --accent: #c62828;
   --link: #1f4e9e;
+  --shadow: rgba(22, 23, 24, 0.2);
 
+  --preview-map: #dfe7ee;
+  --preview-shallow: #7fa8dc;
+  --preview-middle: #3a73c2;
+  --preview-deep: #12366f;
+}
+
+:root[data-theme="dark"],
+.theme-dark {
+  color-scheme: dark;
+
+  --page: #15161b;
+  --surface: #202229;
+  --text: #f2f1ec;
+  --muted: #a9abb5;
+  --border: #31343d;
+  --control-border: #4d515c;
+  --track: #2d3039;
+  --accent: #f0655f;
+  --link: #8ab8f0;
+  --shadow: rgba(0, 0, 0, 0.6);
+
+  --preview-map: #2b313b;
+  --preview-shallow: #3f6fb0;
+  --preview-middle: #7fb0ea;
+  --preview-deep: #d6e7fb;
+}
+
+/* Dash draws its own controls with fixed light colors unless these are set. */
+:root {
   --Dash-Fill-Interactive-Strong: var(--accent);
+  --Dash-Fill-Interactive-Weak: var(--track);
+  --Dash-Fill-Primary-Hover: var(--track);
+  --Dash-Fill-Primary-Active: var(--border);
+  --Dash-Fill-Disabled: var(--border);
+  --Dash-Fill-Inverse-Strong: var(--surface);
   --Dash-Text-Primary: var(--text);
   --Dash-Text-Strong: var(--text);
   --Dash-Text-Weak: var(--muted);
+  --Dash-Text-Disabled: var(--muted);
   --Dash-Stroke-Strong: var(--control-border);
-  --Dash-Fill-Inverse-Strong: var(--surface);
+  --Dash-Stroke-Weak: var(--border);
+  --Dash-Shading-Strong: var(--shadow);
+  --Dash-Shading-Weak: var(--shadow);
 }
 
 * {
@@ -174,7 +215,7 @@ a {
   text-align: right;
 }
 
-footer {
+.frame footer {
   padding-top: 14px;
   border-top: 1px solid var(--border);
   color: var(--muted);
@@ -276,4 +317,135 @@ footer {
 .empty-message {
   padding: 60px 22px;
   text-align: center;
+}
+
+/* Settings page */
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.options .dash-options-list-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0 10px;
+  padding: 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* As specific as the rule of Dash that colors the text. */
+.options .dash-options-list-option:not(:has(input[disabled])):hover,
+.options .dash-options-list-option:not(:has(input[disabled])):focus-within {
+  color: var(--text);
+}
+
+.options .dash-options-list-option:hover {
+  background: var(--track);
+}
+
+/* The shadow thickens the border without moving the content. */
+.options .dash-options-list-option.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.options .dash-options-list-option:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.options .dash-options-list-option-wrapper {
+  grid-column: 1;
+  height: 24px;
+}
+
+.options input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  outline: none;
+}
+
+.options .dash-options-list-option-text {
+  display: contents;
+}
+
+.option-caption {
+  grid-column: 2;
+}
+
+.option-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.theme-options .dash-options-list-option-wrapper,
+.theme-options .option-caption {
+  grid-row: 2;
+}
+
+.preview {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  height: 170px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.preview-page {
+  position: absolute;
+  inset: 0;
+  padding: 18px;
+  background: var(--page);
+}
+
+.preview-page + .preview-page {
+  clip-path: inset(0 0 0 50%);
+}
+
+.preview-title {
+  width: 72px;
+  height: 11px;
+  border-radius: 6px;
+  background: var(--text);
+}
+
+.preview-card {
+  height: 108px;
+  margin-top: 14px;
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.preview-map {
+  position: relative;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--preview-map);
+}
+
+.preview-dot {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--muted);
 }
