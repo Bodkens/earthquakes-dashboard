@@ -27,8 +27,8 @@ src/quakes/
     settings.py       Settings page
   components/         reusable parts of the pages
     filter_bar.py     filter bar, ids of its controls, default values
-    cards.py *        cards, legend and messages
-    charts.py *       Plotly figures
+    cards.py          cards, map legend and the "No events match" message
+    charts.py         Plotly figures, dot colors and sizes
   assets/style.css    styles of the whole app, colors as variables
   data/               data repository
     loader.py         downloads, caches and cleans the dataset
@@ -44,6 +44,8 @@ data/cache/           downloaded dataset, gitignored
 - `components` and `data` never import `pages`.
 - Dash finds a page through `dash.register_page`. Each page must pass `order`, because `app.py` sorts the navigation by it, and `title`, which `app.py` shows above the filter bar. Pages have no heading of their own. A page without filters passes `show_filters=False`.
 - Filters go one way: controls, then the `filters` store, then the pages. Pages read `Input("filters", "data")` and never the controls.
+- Put a `dcc.Graph(responsive=True)` in a container with a fixed height. Dash sets the graph to 100% of it, so without one the graph can collapse to 0 px.
+- Map views are fixed per region in `charts.py`. Never average longitudes: some areas cross longitude 180.
 - Callbacks outside `pages/` are registered with `app.callback` inside `create_app()`. Global ones would work only in the first app created, which breaks tests. In `pages/`, use `dash.callback`.
 
 ## Data rules
@@ -69,7 +71,7 @@ uv run pytest -k daily_counts                  tests whose name matches
 - The sample has 12 events chosen for edge cases, such as exact magnitude 4.5, the last moment of a day and days without events. Tests depend on its exact counts, so update them when you change it.
 - Every function that takes a table of events also needs a test with an empty table: `events.iloc[:0]`.
 - `test_full_dataset.py` compares the real data with the numbers in issue #1 and the mockups. It is skipped until `uv run quakes` has downloaded the file, so run the app once before relying on it.
-- Tests that need an app use the `app` fixture, which replaces `load_events`. Never call `create_app()` without replacing it.
+- Tests that need an app use the `app` fixture, which replaces `load_events`. Never call `create_app()` without replacing it. Page modules cannot be imported directly: use the `app` fixture, then `sys.modules["pages.earthquakes"]`.
 
 ## Code rules
 
