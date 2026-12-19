@@ -3,12 +3,9 @@
 import dash
 from dash import html
 
-dash.register_page(__name__, path="/settings", name="Settings", order=4)
-
-layout = html.Div(
-    [
-        html.H2("Settings"),
-        html.P("Sample page. No settings yet."),
-    ]
+dash.register_page(
+    __name__, path="/settings", name="Settings", title="Settings", order=4, show_filters=False
 )
+
+layout = html.Div(html.P("Sample page. No settings yet."), className="card")
 

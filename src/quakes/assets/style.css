@@ -1,0 +1,182 @@
+/* Shared styles. Colors are variables so that a dark theme can replace them. */
+
+:root {
+  --page: #f7f6f2;
+  --surface: #ffffff;
+  --text: #1a1a22;
+  --muted: #5c5c66;
+  --border: #e4e2dc;
+  --control-border: #c9c7c1;
+  --track: #efeee9;
+  --accent: #c62828;
+  --link: #1f4e9e;
+
+  --Dash-Fill-Interactive-Strong: var(--accent);
+  --Dash-Text-Primary: var(--text);
+  --Dash-Text-Strong: var(--text);
+  --Dash-Text-Weak: var(--muted);
+  --Dash-Stroke-Strong: var(--control-border);
+  --Dash-Fill-Inverse-Strong: var(--surface);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.frame {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 38px;
+}
+
+h1 {
+  margin: 12px 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--text);
+  font-size: 38px;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+}
+
+.muted,
+.field-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.field-label strong {
+  color: var(--text);
+}
+
+.card {
+  margin-bottom: 20px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+/* Navigation */
+
+#navigation {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.nav-link {
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--track);
+}
+
+.nav-link.active {
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* Filter bar */
+
+#filter-bar {
+  padding: 16px 22px;
+}
+
+.filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 142px;
+}
+
+.field-magnitude,
+.field-region {
+  flex: 1 1 220px;
+}
+
+.field-magnitude {
+  align-self: flex-start;
+}
+
+#filter-bar .dash-datepicker-input-wrapper,
+#filter-bar .dash-dropdown {
+  height: 44px;
+  border-radius: 8px;
+}
+
+.field-magnitude .dash-slider-container {
+  margin-top: 8px;
+}
+
+.field-magnitude .dash-slider-mark {
+  color: var(--muted);
+}
+
+.button {
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--track);
+}
+
+.event-count {
+  min-width: 150px;
+  line-height: 44px;
+  text-align: right;
+}
+
+footer {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}

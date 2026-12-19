@@ -6,11 +6,6 @@ Named time_view rather than time so it can't be confused with the standard libra
 import dash
 from dash import html
 
-dash.register_page(__name__, path="/time", name="Time", order=3)
+dash.register_page(__name__, path="/time", name="Time", title="Progression in time", order=3)
 
-layout = html.Div(
-    [
-        html.H2("Time"),
-        html.P("Sample page. No data yet."),
-    ]
-)
+layout = html.Div(html.P("Sample page. No data yet."), className="card")

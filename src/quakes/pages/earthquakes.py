@@ -4,7 +4,9 @@ import dash
 import plotly.graph_objects as go
 from dash import dcc, html
 
-dash.register_page(__name__, path="/", name="Earthquakes", order=1)
+dash.register_page(
+    __name__, path="/", name="Earthquakes", title="Event locations on the map", order=1
+)
 
 # Three sample points, just to see a map on screen.
 figure = go.Figure(
@@ -21,9 +23,4 @@ figure.update_layout(
     margin=dict(l=0, r=0, t=0, b=0),
 )
 
-layout = html.Div(
-    [
-        html.H2("Earthquakes"),
-        dcc.Graph(figure=figure, style={"height": "70vh"}),
-    ]
-)
+layout = html.Div(dcc.Graph(figure=figure, style={"height": "70vh"}))

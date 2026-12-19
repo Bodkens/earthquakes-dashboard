@@ -42,6 +42,11 @@ class DataRepository:
             mask &= events["time_utc"] < next_day
         return events[mask].reset_index(drop=True)
 
+    def date_range(self) -> tuple[date, date]:
+        """Return the UTC days of the first and last event."""
+        times = self._events["time_utc"]
+        return times.min().date(), times.max().date()
+
     def get_event(self, event_id: str) -> pd.Series | None:
         """Return one event, or None if the id is unknown."""
         matches = self._events[self._events["id"] == event_id]

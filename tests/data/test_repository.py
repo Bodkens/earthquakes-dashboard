@@ -58,6 +58,11 @@ def test_selection_is_independent(events: pd.DataFrame) -> None:
     pd.testing.assert_frame_equal(events, original)
 
 
+def test_date_range(events: pd.DataFrame) -> None:
+    """The range goes from the day of the first event to the day of the last."""
+    assert DataRepository(events).date_range() == (date(2025, 5, 1), date(2025, 5, 6))
+
+
 def test_get_event(events: pd.DataFrame) -> None:
     """A known id returns the event and an unknown one returns None."""
     repo = DataRepository(events)

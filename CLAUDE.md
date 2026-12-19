@@ -19,12 +19,17 @@ Items marked * are planned and may not exist yet.
 ```
 src/quakes/
   app.py              create_app(): loads the data, then builds the Dash app; main()
+                      also the frame around every page and the filter callbacks
   pages/              one module per page: layout and callbacks
     earthquakes.py    Map page, served at /
     statistics.py     Statistics page
     time_view.py      Time page (not time.py, which is a standard library name)
     settings.py       Settings page
-  components/ *       reusable cards, charts, tables and the filter bar
+  components/         reusable parts of the pages
+    filter_bar.py     filter bar, ids of its controls, default values
+    cards.py *        cards, legend and messages
+    charts.py *       Plotly figures
+  assets/style.css    styles of the whole app, colors as variables
   data/               data repository
     loader.py         downloads, caches and cleans the dataset
     filters.py        Filters: dates, minimum magnitude and region
@@ -37,7 +42,9 @@ data/cache/           downloaded dataset, gitignored
 
 - `pages` get data from `data` and pass it to `components`. Components never load data themselves.
 - `components` and `data` never import `pages`.
-- Dash finds a page through `dash.register_page`. Each page must pass `order`, because `app.py` sorts the navigation by it.
+- Dash finds a page through `dash.register_page`. Each page must pass `order`, because `app.py` sorts the navigation by it, and `title`, which `app.py` shows above the filter bar. Pages have no heading of their own. A page without filters passes `show_filters=False`.
+- Filters go one way: controls, then the `filters` store, then the pages. Pages read `Input("filters", "data")` and never the controls.
+- Callbacks outside `pages/` are registered with `app.callback` inside `create_app()`. Global ones would work only in the first app created, which breaks tests. In `pages/`, use `dash.callback`.
 
 ## Data rules
 
@@ -58,11 +65,11 @@ uv run pytest -k daily_counts                  tests whose name matches
 
 - `tests/` mirrors `src/quakes/`: `src/quakes/data/stats.py` is tested in `tests/data/test_stats.py`. Add or update tests with every change in behavior.
 - Tests never use the network. Pass a fake `download` to `load_events()`, as `test_loader.py` does, and use `tmp_path` as the cache folder, never the real `data/cache/`.
-- `tests/conftest.py` has two fixtures: `events`, the clean sample table, and `events_csv`, the path of its source, `tests/data/events.csv`.
+- `tests/conftest.py` has three fixtures: `events`, the clean sample table, `events_csv`, the path of its source, `tests/data/events.csv`, and `app`, the Dash app running on the sample.
 - The sample has 12 events chosen for edge cases, such as exact magnitude 4.5, the last moment of a day and days without events. Tests depend on its exact counts, so update them when you change it.
 - Every function that takes a table of events also needs a test with an empty table: `events.iloc[:0]`.
 - `test_full_dataset.py` compares the real data with the numbers in issue #1 and the mockups. It is skipped until `uv run quakes` has downloaded the file, so run the app once before relying on it.
-- Tests that call `create_app()` replace `load_events` with `monkeypatch`, as `test_app.py` does.
+- Tests that need an app use the `app` fixture, which replaces `load_events`. Never call `create_app()` without replacing it.
 
 ## Code rules
 
