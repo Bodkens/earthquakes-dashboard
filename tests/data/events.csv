@@ -1,0 +1,13 @@
+id,mag,place,time_utc,longitude,latitude,depth_km,url
+e12,2.5,"10 km S of Ponce, Puerto Rico",2025-05-06 12:00:00.000,-66.6,17.9,12.0,https://example.org/e12
+e11,3.0,"5 km N of Reno, Nevada",2025-05-06 11:00:00.000,-119.8,39.6,8.0,https://example.org/e11
+e10,6.0,"80 km W of Tofino, Canada",2025-05-06 10:00:00.000,-127.0,49.1,10.0,https://example.org/e10
+e09,5.0,south of the Fiji Islands,2025-05-06 00:00:00.000,-178.0,-24.0,500.0,https://example.org/e09
+e08,4.5,"100 km E of Sendai, Japan",2025-05-03 23:59:59.900,142.0,38.2,40.0,https://example.org/e08
+e07,4.4,"90 km E of Sendai, Japan",2025-05-03 10:00:00.000,141.9,38.2,41.0,https://example.org/e07
+e06,6.0,Kermadec Islands region,2025-05-02 08:00:00.000,-177.0,-30.0,20.0,https://example.org/e06
+e05,2.6,"9 km W of Delta, B.C., MX",2025-05-02 07:00:00.000,-115.3,32.3,9.0,https://example.org/e05
+e04,2.4,"7 km W of Cobb, CA",2025-05-02 06:00:00.000,-122.8,38.8,2.0,https://example.org/e04
+e03,4.7,"12 km S of Volcano, Hawaii",2025-05-02 05:00:00.000,-155.2,19.3,30.0,https://example.org/e03
+e02,1.0,"30 km E of Mina, NV",2025-05-01 00:00:00.000,-117.8,38.4,5.0,https://example.org/e02
+e01,4.6,"60 km W of Adak, Alaska",2025-05-01 00:00:00.000,179.0,51.8,60.0,https://example.org/e01
