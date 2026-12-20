@@ -415,6 +415,42 @@ a {
   }
 }
 
+/* Time page */
+
+.time-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.time-cards .stat-card {
+  margin-bottom: 0;
+}
+
+.time-panel {
+  min-width: 0;
+}
+
+.time-daily-legend {
+  margin: 6px 0 12px;
+}
+
+.time-daily-graph,
+.time-secondary-graph {
+  height: 300px;
+}
+
+.time-secondary-graph {
+  margin-top: 20px;
+}
+
+.time-bottom-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 20px;
+}
+
 /* Settings page */
 
 .options {
