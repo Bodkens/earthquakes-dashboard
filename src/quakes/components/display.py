@@ -71,6 +71,17 @@ def format_time(time: pd.Timestamp, display: Display) -> str:
     return f"{local.day} {local:%B %Y, %H:%M}"
 
 
+def format_date(
+    time: pd.Timestamp | None, display: Display, include_year: bool = True
+) -> str:
+    """Return a date in the chosen time zone, optionally including the year."""
+    if time is None or pd.isna(time):
+        return ""
+    local = time.tz_convert(display.timezone)
+    year = f" {local.year}" if include_year else ""
+    return f"{local.day} {local:%B}{year}"
+
+
 def format_times(times: pd.Series, display: Display) -> pd.Series:
     """Return a column of times in the chosen time zone, each with the name of the zone."""
     local = times.dt.tz_convert(display.timezone).dt
