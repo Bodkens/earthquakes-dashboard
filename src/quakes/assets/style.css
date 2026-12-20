@@ -319,6 +319,102 @@ a {
   text-align: center;
 }
 
+/* Statistics page */
+
+.statistics-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.statistics-cards .stat-card {
+  min-width: 0;
+  margin: 0;
+}
+
+.stat-card-value {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-value-accent {
+  color: var(--accent);
+}
+
+.stat-card-note {
+  margin-top: 4px;
+}
+
+.statistics-columns,
+.statistics-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 0 20px;
+}
+
+.statistics-tables {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.statistics-panel {
+  min-width: 0;
+}
+
+.statistics-graph {
+  height: 300px;
+  margin-top: 20px;
+}
+
+.statistics-table-card {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.statistics-table-card h2 {
+  margin-bottom: 12px;
+}
+
+.statistics-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.statistics-table th,
+.statistics-table td {
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+.statistics-table th {
+  border-bottom: 1px solid var(--text);
+  text-align: left;
+}
+
+.statistics-table th:not(:first-child),
+.statistics-table td:not(:first-child) {
+  text-align: right;
+}
+
+.summary-table th:first-child,
+.summary-table td:first-child {
+  text-align: left;
+}
+
+.strongest-table th:first-child,
+.strongest-table td:first-child {
+  min-width: 240px;
+  white-space: normal;
+}
+
+@media (max-width: 900px) {
+  .statistics-tables {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Settings page */
 
 .options {
