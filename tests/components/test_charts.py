@@ -7,14 +7,88 @@ from quakes.components.charts import (
     DARK_DEPTH_COLORS,
     LIGHT_DEPTH_COLORS,
     VIEWS,
+    depth_figure,
     depth_colors,
     depth_labels,
     dot_size,
     highlight_trace,
+    magnitude_figure,
     map_figure,
 )
 from quakes.components.display import Display
 from quakes.data.filters import AREAS, WORLD
+from quakes.data.stats import depth_counts, magnitude_counts
+
+
+def test_magnitude_figure_bins_and_highlights() -> None:
+    """Magnitude bins have readable labels, count labels and red bars from 6."""
+    counts = pd.Series([2, 0, 15, 1200], index=[-1.0, -0.5, 5.5, 6.0])
+    figure = magnitude_figure(counts)
+    bars = figure.data[0]
+    assert list(bars.x) == ["−1.0–−0.6", "−0.5–−0.1", "5.5–5.9", "6.0–6.4"]
+    assert list(bars.y) == [2, None, 15, 1200]
+    assert list(bars.text) == ["2", "", "15", "1,200"]
+    assert list(bars.marker.color) == [
+        LIGHT_DEPTH_COLORS[1],
+        LIGHT_DEPTH_COLORS[1],
+        LIGHT_DEPTH_COLORS[1],
+        "#c62828",
+    ]
+    assert figure.layout.yaxis.type == "log"
+    assert figure.layout.xaxis.title.text == "Magnitude"
+    assert figure.layout.yaxis.title.text == "Events"
+
+
+def test_magnitude_figure_theme_and_transparent_backgrounds() -> None:
+    """The chart colors and transparent backgrounds follow the chosen theme."""
+    counts = pd.Series([3, 1], index=[5.5, 6.0])
+    light = magnitude_figure(counts, Display())
+    dark = magnitude_figure(counts, Display(dark=True))
+    for figure, bar_color, highlight, text, grid in (
+        (light, LIGHT_DEPTH_COLORS[1], "#c62828", "#5c5c66", "#e4e2dc"),
+        (dark, DARK_DEPTH_COLORS[1], "#f0655f", "#a9abb5", "#31343d"),
+    ):
+        assert list(figure.data[0].marker.color) == [bar_color, highlight]
+        assert figure.data[0].textfont.color == text
+        assert figure.layout.yaxis.gridcolor == grid
+        assert figure.layout.paper_bgcolor == "rgba(0, 0, 0, 0)"
+        assert figure.layout.plot_bgcolor == "rgba(0, 0, 0, 0)"
+
+
+def test_depth_figure_uses_25_km_bins_and_selected_units() -> None:
+    """Changing units converts bin centers and width without changing the km bins."""
+    counts = depth_counts(pd.DataFrame({"depth_km": [-3.47, 24.9, 25.0]}))
+    kilometers = depth_figure(counts)
+    miles = depth_figure(counts, Display(units="mi"))
+    assert list(kilometers.data[0].x) == [-12.5, 12.5, 37.5]
+    assert list(kilometers.data[0].y) == [1, 1, 1]
+    assert kilometers.data[0].width == pytest.approx(22.5)
+    assert list(miles.data[0].x) == pytest.approx([-12.5 * 0.621371, 12.5 * 0.621371, 37.5 * 0.621371])
+    assert miles.data[0].width == pytest.approx(22.5 * 0.621371)
+    assert kilometers.layout.xaxis.title.text == "Depth (km)"
+    assert miles.layout.xaxis.title.text == "Depth (mi)"
+    assert miles.layout.yaxis.type == "linear"
+
+
+def test_depth_figure_theme_and_empty_input(events: pd.DataFrame) -> None:
+    """Depth bars use the theme palette and empty counts make an empty chart."""
+    counts = depth_counts(events.iloc[:0])
+    for display, color in (
+        (Display(), LIGHT_DEPTH_COLORS[1]),
+        (Display(dark=True), DARK_DEPTH_COLORS[1]),
+    ):
+        figure = depth_figure(counts, display)
+        assert len(figure.data[0].x) == len(figure.data[0].y) == 0
+        assert figure.data[0].marker.color == color
+        assert figure.layout.xaxis.title.text == "Depth (km)"
+        assert figure.layout.paper_bgcolor == "rgba(0, 0, 0, 0)"
+
+
+def test_magnitude_figure_empty_input(events: pd.DataFrame) -> None:
+    """An empty magnitude distribution returns a valid empty logarithmic chart."""
+    figure = magnitude_figure(magnitude_counts(events.iloc[:0]))
+    assert len(figure.data[0].x) == len(figure.data[0].y) == 0
+    assert figure.layout.yaxis.type == "log"
 
 
 def test_dots_match_events(events: pd.DataFrame) -> None:
