@@ -8,6 +8,7 @@ import pytest
 from quakes.components.display import (
     DEFAULT_SETTINGS,
     Display,
+    format_date,
     format_depth,
     format_time,
     format_times,
@@ -56,6 +57,26 @@ def test_format_time() -> None:
     time = pd.Timestamp("2025-05-02 22:30", tz="UTC")
     assert format_time(time, Display()) == "2 May 2025, 22:30"
     assert format_time(time, PRAGUE) == "3 May 2025, 00:30"
+
+
+def test_format_date_with_or_without_year() -> None:
+    """A date can include or omit its year."""
+    time = pd.Timestamp("2025-05-02 12:00", tz="UTC")
+    assert format_date(time, Display()) == "2 May 2025"
+    assert format_date(time, Display(), include_year=False) == "2 May"
+
+
+def test_format_date_follows_timezone() -> None:
+    """Converting the timestamp first can move the displayed date to the next day."""
+    time = pd.Timestamp("2025-05-02 22:30", tz="UTC")
+    assert format_date(time, PRAGUE) == "3 May 2025"
+    assert format_date(time, PRAGUE, include_year=False) == "3 May"
+
+
+@pytest.mark.parametrize("time", [None, pd.NaT])
+def test_format_date_missing_value(time: pd.Timestamp | None) -> None:
+    """Missing dates render as an empty string rather than raising."""
+    assert format_date(time, Display()) == ""
 
 
 def test_format_times(events: pd.DataFrame) -> None:
