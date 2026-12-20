@@ -3,7 +3,13 @@
 import pandas as pd
 from dash import html
 
-from quakes.components.charts import depth_labels, depth_palette, dot_size
+from quakes.components.charts import (
+    DARK_CHART_COLORS,
+    LIGHT_CHART_COLORS,
+    depth_labels,
+    depth_palette,
+    dot_size,
+)
 from quakes.components.display import (
     Display,
     convert_depth,
@@ -171,6 +177,59 @@ def map_legend(display: Display = Display()) -> html.Div:
         [
             html.Div([html.Strong("Depth"), *depths], className="legend-group"),
             html.Div([html.Strong("Magnitude"), *magnitudes], className="legend-group"),
+        ],
+        className="legend",
+    )
+
+
+def daily_legend(display: Display = Display()) -> html.Div:
+    """Return the visual key for daily counts, their average and strong events."""
+    colors = DARK_CHART_COLORS if display.dark else LIGHT_CHART_COLORS
+    return html.Div(
+        [
+            html.Span(
+                [
+                    html.Span(
+                        className="legend-dot",
+                        style={
+                            "width": 10,
+                            "height": 12,
+                            "borderRadius": 2,
+                            "background": colors["bar"],
+                        },
+                    ),
+                    "events per day",
+                ],
+                className="legend-item",
+            ),
+            html.Span(
+                [
+                    html.Span(
+                        style={
+                            "width": 18,
+                            "height": 0,
+                            "borderTop": f"2px solid {colors['text']}",
+                        }
+                    ),
+                    "average of the last 7 days",
+                ],
+                className="legend-item",
+            ),
+            html.Span(
+                [
+                    html.Span(
+                        className="legend-dot",
+                        style={
+                            "width": 12,
+                            "height": 10,
+                            "background": colors["highlight"],
+                            "clipPath": "polygon(50% 0, 0 100%, 100% 100%)",
+                        },
+                    ),
+                    "magnitude 6 and above",
+                ],
+                className="legend-item",
+            ),
         ],
         className="legend",
     )

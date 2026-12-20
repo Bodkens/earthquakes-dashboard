@@ -4,6 +4,7 @@ import pandas as pd
 from dash import html
 
 from quakes.components.cards import (
+    daily_legend,
     empty_message,
     event_card,
     map_legend,
@@ -12,7 +13,11 @@ from quakes.components.cards import (
     strongest_table,
     summary_table,
 )
-from quakes.components.charts import DARK_DEPTH_COLORS
+from quakes.components.charts import (
+    DARK_CHART_COLORS,
+    DARK_DEPTH_COLORS,
+    LIGHT_CHART_COLORS,
+)
 from quakes.components.display import Display
 from quakes.data.stats import strongest_events, summary, top_regions
 
@@ -157,6 +162,36 @@ def test_legend_follows_display() -> None:
     text = str(map_legend(Display(dark=True, units="mi")))
     assert "43–186 mi" in text
     assert all(color in text for color in DARK_DEPTH_COLORS)
+
+
+def test_daily_legend_labels() -> None:
+    """The daily chart legend names bars, the rolling average and strong events."""
+    legend = daily_legend()
+    assert [item.children[1] for item in legend.children] == [
+        "events per day",
+        "average of the last 7 days",
+        "magnitude 6 and above",
+    ]
+
+
+def test_daily_legend_uses_distinct_marker_styles() -> None:
+    """Bars, line and high-magnitude events have distinct visual markers."""
+    bars, average, strong = (item.children[0] for item in daily_legend().children)
+    assert bars.style["borderRadius"] == 2
+    assert "borderTop" in average.style
+    assert strong.style["clipPath"] == "polygon(50% 0, 0 100%, 100% 100%)"
+
+
+def test_daily_legend_colors_follow_theme() -> None:
+    """Legend bars, average line and strong-event triangles follow the chart theme."""
+    for display, colors in (
+        (Display(), LIGHT_CHART_COLORS),
+        (Display(dark=True), DARK_CHART_COLORS),
+    ):
+        bars, average, strong = (item.children[0] for item in daily_legend(display).children)
+        assert bars.style["background"] == colors["bar"]
+        assert average.style["borderTop"] == f"2px solid {colors['text']}"
+        assert strong.style["background"] == colors["highlight"]
 
 
 def test_empty_message() -> None:
