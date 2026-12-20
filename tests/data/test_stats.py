@@ -10,6 +10,7 @@ from quakes.data.stats import (
     daily_counts,
     depth_counts,
     magnitude_counts,
+    rolling_average,
     strongest_event,
     strongest_events,
     summary,
@@ -51,6 +52,58 @@ def test_daily_counts_cover_given_range(events: pd.DataFrame) -> None:
     counts = daily_counts(events, date(2025, 4, 30), date(2025, 5, 7))
     assert counts.tolist() == [0, 2, 4, 2, 0, 0, 4, 0]
     assert counts.index[0] == pd.Timestamp("2025-04-30", tz="UTC")
+
+
+def test_rolling_average_defaults_to_seven_days() -> None:
+    """The first full seven-day average appears on the seventh day."""
+    counts = pd.Series(
+        range(1, 10),
+        index=pd.date_range("2025-05-01", periods=9, tz="UTC", name="time_utc"),
+    )
+    result = rolling_average(counts)
+    assert result.iloc[:6].isna().all()
+    assert result.iloc[6:].tolist() == [4.0, 5.0, 6.0]
+    assert result.index.equals(counts.index)
+
+
+def test_rolling_average_custom_window() -> None:
+    """A custom window averages only the requested trailing days."""
+    counts = pd.Series([2, 4, 6, 8])
+    result = rolling_average(counts, days=3)
+    assert result.iloc[:2].isna().all()
+    assert result.iloc[2:].tolist() == [4.0, 6.0]
+
+
+def test_rolling_average_empty_input_preserves_index() -> None:
+    """An empty series stays empty and keeps its date index."""
+    index = pd.DatetimeIndex([], tz="UTC", name="time_utc")
+    counts = pd.Series([], index=index, dtype="int64", name="count")
+    result = rolling_average(counts)
+    assert result.empty
+    assert result.index.equals(index)
+
+
+def test_rolling_average_shorter_than_window() -> None:
+    """A range shorter than the window has no complete averages."""
+    counts = pd.Series([1, 3, 5], index=pd.date_range("2025-05-01", periods=3, tz="UTC"))
+    result = rolling_average(counts)
+    assert result.isna().all()
+    assert result.index.equals(counts.index)
+
+
+def test_rolling_average_includes_zero_count_days() -> None:
+    """Zero-count days contribute to each complete window."""
+    counts = pd.Series([0, 0, 3, 0])
+    result = rolling_average(counts, days=3)
+    assert result.iloc[:2].isna().all()
+    assert result.iloc[2:].tolist() == [1.0, 1.0]
+
+
+@pytest.mark.parametrize("days", [0, -1])
+def test_rolling_average_requires_positive_integer_window(days: int) -> None:
+    """A rolling window must be a positive integer."""
+    with pytest.raises(ValueError, match="days must be a positive integer"):
+        rolling_average(pd.Series([1, 2]), days)
 
 
 def test_cumulative_energy(events: pd.DataFrame) -> None:
