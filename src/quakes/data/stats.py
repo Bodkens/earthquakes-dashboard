@@ -53,6 +53,13 @@ def daily_counts(
     return counts.reindex(all_days, fill_value=0)
 
 
+def rolling_average(counts: pd.Series, days: int = 7) -> pd.Series:
+    """Return trailing daily averages, leaving incomplete windows missing."""
+    if not isinstance(days, int) or isinstance(days, bool) or days < 1:
+        raise ValueError("days must be a positive integer")
+    return counts.rolling(window=days, min_periods=days).mean()
+
+
 def cumulative_energy(events: pd.DataFrame) -> pd.DataFrame:
     """Return each event's energy in joules and the share released up to it (0 to 1)."""
     ordered = events.sort_values("time_utc", ignore_index=True)

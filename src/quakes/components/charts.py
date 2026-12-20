@@ -173,9 +173,148 @@ def depth_figure(counts: pd.Series, display: Display = Display()) -> go.Figure:
     return figure
 
 
+def daily_figure(
+    counts: pd.Series,
+    average: pd.Series,
+    strong: pd.DataFrame,
+    display: Display = Display(),
+) -> go.Figure:
+    """Return UTC daily counts, their rolling average and high-magnitude events."""
+    colors = _chart_colors(display)
+    bars = go.Bar(
+        x=counts.index,
+        y=counts,
+        marker={"color": colors["bar"]},
+        hovertemplate="%{x|%d %b %Y}<br>%{y} events<extra></extra>",
+    )
+    average_line = go.Scatter(
+        x=average.index,
+        y=average,
+        mode="lines",
+        line={"color": colors["text"], "width": 2},
+        connectgaps=False,
+        hovertemplate="%{x|%d %b %Y}<br>%{y:.1f} events<extra></extra>",
+    )
+
+    daily_max = float(counts.max()) if not counts.empty else 0
+    strong_days = strong["time_utc"].dt.normalize()
+    stack = strong_days.groupby(strong_days, sort=False).cumcount()
+    marker_step = max(2.0, daily_max * 0.04)
+    marker_base = daily_max + max(3.0, daily_max * 0.1)
+    marker_y = marker_base + stack * marker_step
+    marker_text = (
+        strong["place"]
+        + "<br>"
+        + format_times(strong["time_utc"], display)
+        + "<br>Magnitude "
+        + strong["mag"].map("{:.1f}".format)
+    )
+    strong_markers = go.Scatter(
+        x=strong_days,
+        y=marker_y,
+        mode="markers",
+        marker={"color": colors["highlight"], "symbol": "triangle-up", "size": 10},
+        text=marker_text,
+        hovertemplate="%{text}<extra></extra>",
+    )
+
+    figure = go.Figure([bars, average_line, strong_markers])
+    _style_time_figure(figure, display, "Events")
+    figure.update_xaxes(tickformat="%d %b")
+    figure.update_yaxes(rangemode="tozero")
+    maximum = max(daily_max, float(marker_y.max()) if not marker_y.empty else 0)
+    if maximum:
+        figure.update_yaxes(range=[0, maximum * 1.1])
+    return figure
+
+
+def magnitude_time_figure(events: pd.DataFrame, display: Display = Display()) -> go.Figure:
+    """Return one UTC-timestamped magnitude point per event, highlighting M6 and above."""
+    colors = _chart_colors(display)
+    shallow = depth_palette(display)[0]
+    traces = []
+    for mask, color in (
+        (events["mag"] < 6, shallow),
+        (events["mag"] >= 6, colors["highlight"]),
+    ):
+        selected = events.loc[mask]
+        hover = (
+            selected["place"]
+            + "<br>"
+            + format_times(selected["time_utc"], display)
+            + "<br>Magnitude "
+            + selected["mag"].map("{:.1f}".format)
+        )
+        traces.append(
+            go.Scattergl(
+                x=selected["time_utc"],
+                y=selected["mag"],
+                mode="markers",
+                marker={"color": color, "size": 7},
+                text=hover,
+                hovertemplate="%{text}<extra></extra>",
+            )
+        )
+    figure = go.Figure(traces)
+    _style_time_figure(figure, display, "Magnitude")
+    figure.update_xaxes(tickformat="%d %b")
+    return figure
+
+
+def energy_figure(energy: pd.DataFrame, display: Display = Display()) -> go.Figure:
+    """Return the cumulative energy share as a UTC-timestamped step line."""
+    colors = _chart_colors(display)
+    hover = (
+        format_times(energy["time_utc"], display)
+        + "<br>Cumulative energy "
+        + energy["share"].map("{:.1%}".format)
+    )
+    line = go.Scatter(
+        x=energy["time_utc"],
+        y=energy["share"],
+        mode="lines",
+        line={"color": colors["highlight"], "shape": "hv", "width": 2},
+        text=hover,
+        hovertemplate="%{text}<extra></extra>",
+    )
+    figure = go.Figure(line)
+    _style_time_figure(figure, display, "Cumulative energy")
+    figure.update_xaxes(tickformat="%d %b")
+    figure.update_yaxes(range=[0, 1], tickformat=".0%", dtick=0.25)
+    return figure
+
+
 def _chart_colors(display: Display) -> dict[str, str]:
     """Return the bar, highlight, text and grid colors for the current theme."""
     return DARK_CHART_COLORS if display.dark else LIGHT_CHART_COLORS
+
+
+def _style_time_figure(figure: go.Figure, display: Display, y_title: str) -> None:
+    """Apply shared transparent backgrounds and theme-aware time-chart axes."""
+    colors = _chart_colors(display)
+    figure.update_layout(
+        paper_bgcolor="rgba(0, 0, 0, 0)",
+        plot_bgcolor="rgba(0, 0, 0, 0)",
+        margin={"l": 58, "r": 18, "t": 28, "b": 48},
+        showlegend=False,
+        font={"color": colors["text"]},
+    )
+    figure.update_xaxes(
+        type="date",
+        linecolor=colors["grid"],
+        tickfont={"color": colors["text"]},
+        showgrid=False,
+        ticks="outside",
+        tickcolor=colors["grid"],
+    )
+    figure.update_yaxes(
+        title_text=y_title,
+        gridcolor=colors["grid"],
+        zerolinecolor=colors["grid"],
+        tickfont={"color": colors["text"]},
+        ticks="outside",
+        tickcolor=colors["grid"],
+    )
 
 
 def _magnitude_label(lower: float) -> str:
