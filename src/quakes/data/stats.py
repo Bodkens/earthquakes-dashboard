@@ -2,12 +2,37 @@
 
 from datetime import date
 
+import numpy as np
 import pandas as pd
 
 
 def summary(events: pd.DataFrame) -> pd.DataFrame:
     """Return count, mean, deviation and quartiles of magnitude and depth."""
     return events[["mag", "depth_km"]].describe()
+
+
+def magnitude_counts(events: pd.DataFrame) -> pd.Series:
+    """Return event counts in 0.5-magnitude intervals, indexed by lower limit."""
+    return _interval_counts(events, "mag", 0.5)
+
+
+def depth_counts(events: pd.DataFrame) -> pd.Series:
+    """Return event counts in 25-km intervals, indexed by lower limit."""
+    return _interval_counts(events, "depth_km", 25)
+
+
+def _interval_counts(events: pd.DataFrame, column: str, width: float) -> pd.Series:
+    """Count values in intervals from their floored lower limit, retaining gaps."""
+    if events.empty:
+        return pd.Series(
+            index=pd.Index([], dtype="float64", name=column), dtype="int64", name="count"
+        )
+    bins = np.floor(events[column] / width).astype("int64")
+    counts = bins.value_counts().reindex(
+        range(bins.min(), bins.max() + 1), fill_value=0
+    )
+    counts.index = pd.Index(counts.index * width, name=column)
+    return counts.rename("count")
 
 
 def daily_counts(
@@ -52,3 +77,12 @@ def strongest_event(events: pd.DataFrame) -> pd.Series | None:
         return None
     ordered = events.sort_values("time_utc", ignore_index=True)
     return ordered.loc[ordered["mag"].idxmax()]
+
+
+def strongest_events(events: pd.DataFrame, n: int = 7) -> pd.DataFrame:
+    """Return up to n events by magnitude, with earlier events first when tied."""
+    return (
+        events.sort_values(["mag", "time_utc"], ascending=[False, True])
+        .head(n)
+        .reset_index(drop=True)
+    )
