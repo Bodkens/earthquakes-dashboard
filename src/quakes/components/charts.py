@@ -46,13 +46,13 @@ HIGHLIGHT_EXTRA_SIZE = 8
 # Fixed views, because an average of longitudes fails for areas that cross longitude 180.
 VIEWS = {
     WORLD: {"center": {"lat": 15, "lon": 150}, "zoom": 1.15},
-    AFRICA: {"center": {"lat": 0, "lon": 20}, "zoom": 1.5},
-    ASIA: {"center": {"lat": 35, "lon": 100}, "zoom": 1.15},
-    EUROPE: {"center": {"lat": 52, "lon": 15}, "zoom": 2.0},
-    NORTH_AMERICA: {"center": {"lat": 45, "lon": -100}, "zoom": 1.3},
-    SOUTH_AMERICA: {"center": {"lat": -15, "lon": -60}, "zoom": 1.4},
-    OCEANIA: {"center": {"lat": -20, "lon": 150}, "zoom": 1.0},
-    ANTARCTICA: {"center": {"lat": -82, "lon": 0}, "zoom": 0.7},
+    AFRICA: {"center": {"lat": 0, "lon": 20}, "zoom": 2.2},
+    ASIA: {"center": {"lat": 35, "lon": 100}, "zoom": 2.2},
+    EUROPE: {"center": {"lat": 52, "lon": 15}, "zoom": 2.2},
+    NORTH_AMERICA: {"center": {"lat": 45, "lon": -100}, "zoom": 2.2},
+    SOUTH_AMERICA: {"center": {"lat": -15, "lon": -60}, "zoom": 2.2},
+    OCEANIA: {"center": {"lat": -20, "lon": 150}, "zoom": 2.2},
+    ANTARCTICA: {"center": {"lat": -82, "lon": 0}, "zoom": 2.2},
 }
 
 
