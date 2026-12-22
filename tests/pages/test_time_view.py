@@ -77,20 +77,20 @@ def test_filter_changes_update_cards_and_charts_consistently(
             "start_date": "2025-05-01",
             "end_date": "2025-05-06",
             "min_magnitude": 2.5,
-            "region": "United States only",
+            "region": "North America",
         }
     )
     cards = shown["cards"]
     assert cards[0].children[1].children == "1"
-    assert cards[1].children[1].children == "2 events"
+    assert cards[1].children[1].children == "3 events"
     assert cards[1].children[2].children == "6 May"
-    assert cards[2].children[1].children.children == "0"
+    assert cards[2].children[1].children.children == "1"
     daily_bars, _, markers = shown["daily_figure"].data
-    assert list(daily_bars.y) == [1, 1, 0, 0, 0, 2]
-    assert len(markers.x) == 0
+    assert list(daily_bars.y) == [1, 2, 0, 0, 0, 3]
+    assert len(markers.x) == 1
     ordinary, strong = shown["magnitude_figure"].data
-    assert len(ordinary.x) + len(strong.x) == 4
-    assert len(shown["energy_figure"].data[0].x) == 4
+    assert len(ordinary.x) + len(strong.x) == 6
+    assert len(shown["energy_figure"].data[0].x) == 6
 
 
 def test_daily_range_includes_quiet_utc_endpoints(page: ModuleType) -> None:
@@ -142,13 +142,13 @@ def test_callback_selects_filtered_events_once(
 
     monkeypatch.setattr(DataRepository, "select", select_once)
     shown = page.show_time(
-        {"min_magnitude": 2.5, "region": "United States only"}
+        {"min_magnitude": 2.5, "region": "North America"}
     )
     assert len(selected_filters) == 1
     assert len(shown["magnitude_figure"].data[0].x) + len(
         shown["magnitude_figure"].data[1].x
-    ) == 4
-    assert len(shown["energy_figure"].data[0].x) == 4
+    ) == 6
+    assert len(shown["energy_figure"].data[0].x) == 6
 
 
 def test_no_matching_events_show_only_empty_message(page: ModuleType) -> None:

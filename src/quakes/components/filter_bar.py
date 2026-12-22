@@ -95,7 +95,8 @@ def filter_bar(first_day: date, last_day: date) -> html.Div:
             ),
             html.P(
                 "Below magnitude 4.5, events are recorded mainly in the United States, "
-                "so regions are no longer comparable.",
+                "so continent counts are less comparable. Continent filters use mapped "
+                "land and island boundaries; offshore events are not assigned.",
                 className="muted",
             ),
         ],

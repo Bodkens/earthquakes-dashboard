@@ -61,6 +61,7 @@ data/cache/           downloaded dataset, gitignored
 - `select(filters)` returns a new table. Pass that table to the functions in `stats.py`, which must all accept an empty one.
 - Pass the filter dates to `daily_counts(events, start, end)`. Without them, quiet days at the ends of the range are left out.
 - `Filters.from_store()` reads the keys `start_date`, `end_date`, `min_magnitude` and `region`. The default is World, magnitude 4.5 and above.
+- Continent filtering uses the generalized land and island outlines in `filters.py`, including separate polygons for date-line-spanning islands. Offshore events outside an outline are unassigned; keep region masking centralized in `filters.py`.
 - All times in the data are in UTC, and filter dates and daily counts always use UTC days. Only the text of a time follows the chosen time zone.
 - The dataset revision is pinned in `loader.py`. Never delete a cached file before its replacement is downloaded and checked. If the download fails, the app uses the older file.
 

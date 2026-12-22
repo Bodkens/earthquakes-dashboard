@@ -65,27 +65,40 @@ def test_minimum_magnitude_minus_three_includes_negative_events(
 
 
 def test_filtered_statistics_use_the_same_selection(page: ModuleType) -> None:
-    """Filtering to US events changes all counts, distributions and strongest rows."""
-    shown = page.show_statistics({"min_magnitude": 2.5, "region": "United States only"})
-    assert shown["cards"][0].children[1].children == "4"
+    """Filtering to North America changes all counts, distributions and strongest rows."""
+    shown = page.show_statistics({"min_magnitude": 2.5, "region": "North America"})
+    assert shown["cards"][0].children[1].children == "6"
     assert shown["magnitude_figure"].data[0].x == (
         "2.5–2.9",
         "3.0–3.4",
         "3.5–3.9",
         "4.0–4.4",
         "4.5–4.9",
+        "5.0–5.4",
+        "5.5–5.9",
+        "6.0–6.4",
     )
-    assert shown["magnitude_figure"].data[0].y == (1, 1, None, None, 2)
+    assert shown["magnitude_figure"].data[0].y == (
+        2,
+        1,
+        None,
+        None,
+        2,
+        None,
+        None,
+        1,
+    )
     assert [
         row.children[0].children
         for row in shown["strongest"].children[1].children[1].children
     ] == [
+        "80 km W of Tofino, Canada",
         "12 km S of Volcano, Hawaii",
         "60 km W of Adak, Alaska",
         "5 km N of Reno, Nevada",
+        "9 km W of Delta, B.C., MX",
         "10 km S of Ponce, Puerto Rico",
     ]
-    assert "Japan" not in str(shown["strongest"])
 
 
 def test_display_settings_change_dates_depths_and_charts(page: ModuleType) -> None:

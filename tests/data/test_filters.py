@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from quakes.data.filters import UNITED_STATES, WORLD, Filters
+from quakes.data.filters import ASIA, EUROPE, WORLD, Filters
 
 
 @pytest.mark.parametrize("data", [None, {}, {"start_date": None, "min_magnitude": None}])
@@ -22,10 +22,10 @@ def test_from_store_parses_all_values() -> None:
             "start_date": "2025-05-01",
             "end_date": "2025-05-03T00:00:00",
             "min_magnitude": 0,
-            "region": UNITED_STATES,
+            "region": ASIA,
         }
     )
-    assert filters == Filters(date(2025, 5, 1), date(2025, 5, 3), 0.0, UNITED_STATES)
+    assert filters == Filters(date(2025, 5, 1), date(2025, 5, 3), 0.0, ASIA)
 
 
 def test_unknown_region_is_rejected() -> None:
@@ -37,4 +37,4 @@ def test_unknown_region_is_rejected() -> None:
 def test_filters_are_frozen() -> None:
     """Filter values can't be changed after creation."""
     with pytest.raises(FrozenInstanceError):
-        Filters().region = UNITED_STATES  # type: ignore[misc]
+        Filters().region = EUROPE  # type: ignore[misc]

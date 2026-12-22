@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from quakes.components.filter_bar import MAGNITUDE_MIN
-from quakes.data.filters import NORTH_AMERICA, UNITED_STATES, Filters
+from quakes.data.filters import NORTH_AMERICA, Filters
 from quakes.data.loader import CACHE_DIR, CACHE_NAME, read_events
 from quakes.data.repository import DataRepository
 from quakes.data.stats import cumulative_energy, daily_counts, strongest_event, top_regions
@@ -26,8 +26,7 @@ def test_event_counts(full_events: pd.DataFrame) -> None:
     assert len(full_events) == 20_000
     assert len(repo.select(Filters())) == 1_005
     assert len(repo.select(Filters(min_magnitude=MAGNITUDE_MIN))) == 20_000
-    assert len(repo.select(Filters(min_magnitude=2.5, region=NORTH_AMERICA))) == 1_624
-    assert len(repo.select(Filters(min_magnitude=2.5, region=UNITED_STATES))) == 1_505
+    assert len(repo.select(Filters(min_magnitude=2.5, region=NORTH_AMERICA))) == 1_284
 
 
 def test_statistics_match_mockups(full_events: pd.DataFrame) -> None:

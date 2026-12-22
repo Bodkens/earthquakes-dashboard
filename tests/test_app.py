@@ -93,6 +93,7 @@ def test_reset(app: Dash) -> None:
 def test_event_count(app: Dash) -> None:
     """The count follows the filters, also when a date is cleared or nothing matches."""
     assert count() == "6"
+    assert count(min_magnitude=0, region="North America") == "8"
     assert count(min_magnitude=-3) == "12"
     assert count(min_magnitude=-3, start_date=None, end_date="2025-05-01") == "2"
     assert count(start_date="2025-05-06", end_date="2025-05-01") == "0"
