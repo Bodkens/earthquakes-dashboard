@@ -1,6 +1,6 @@
 # Earthquakes dashboard
 
-A web dashboard for exploring 20,000 earthquakes recorded between 22 April and 22 June 2025. You can filter them by date, magnitude and region, see them on a map and open the details of each one.
+A web dashboard for exploring a fixed snapshot of 20,000 earthquakes recorded between 22 April and 22 June 2025. Filter by date, magnitude and region, then explore event locations, dataset statistics and activity over time. All four pages—Map, Statistics, Time and Settings—are implemented.
 
 It is written in Python with [Plotly Dash](https://dash.plotly.com/) and pandas, and managed with [uv](https://docs.astral.sh/uv/).
 
@@ -8,14 +8,14 @@ It is written in Python with [Plotly Dash](https://dash.plotly.com/) and pandas,
 
 *Design mockup of the Map page. The app can differ in small details.*
 
-## Status
+## Pages
 
-| Page | Address | Status |
+| Page | Address | What it includes |
 |---|---|---|
-| Map | `/` | Available |
-| Statistics | `/statistics` | Planned in [#5](https://github.com/Bodkens/earthquakes-dashboard/issues/5), currently a placeholder |
-| Time | `/time` | Planned in [#6](https://github.com/Bodkens/earthquakes-dashboard/issues/6), currently a placeholder |
-| Settings | `/settings` | Available |
+| Map | `/` | Event map, selected-event details and most active regions |
+| Statistics | `/statistics` | Summary cards, magnitude and depth distributions, descriptive statistics and strongest events |
+| Time | `/time` | Daily activity, magnitude-over-time and cumulative-energy charts |
+| Settings | `/settings` | Theme, time zone and depth-unit preferences |
 
 ## Getting started
 
@@ -29,7 +29,7 @@ uv run quakes
 
 Then open <http://127.0.0.1:8050>.
 
-The first start installs the dependencies and downloads the dataset (3.3 MB). Later starts use the saved copy. The map background always comes from an online service, so it needs a connection even when the data is already saved.
+The first start installs the dependencies and downloads the dataset. Later starts use the saved copy. The map background always comes from an online service, so it needs a connection even when the data is already saved.
 
 `uv run quakes` starts Dash in debug mode, which is meant for development on your own computer and not for a public server.
 
@@ -49,54 +49,61 @@ The filter bar is above every page except Settings. Its values are kept when you
 
 An event must meet all the filters. The bar shows how many do: 1,005 with the defaults, and all 20,000 at magnitude −3. **Reset** restores the defaults.
 
-- **Continent filters** use generalized land outlines and representative island polygons. Offshore events outside an outline are not assigned to a continent. The outlines are approximate, especially near coasts and small islands; date-line island groups are represented on both sides.
+- **Continent filters** test event coordinates against generalized land outlines and selected island polygons. The outlines are approximate: coastlines and small islands may not be represented precisely, and nearby ocean points can fall inside an outline. Offshore events outside the outlines are not assigned to a continent; the app does not search for the nearest continent. Regions that cross the international date line use separate outline parts on either side.
 
-Below magnitude 4.5, events are recorded mainly in the United States. At lower values, the dataset mostly reflects where small earthquakes are measured, so continent counts aren't comparable.
+Below magnitude 4.5, events are recorded mainly in the United States. At lower values, the dataset mostly reflects where small earthquakes are measured, so continent counts are less comparable.
 
 Negative magnitudes are not errors. The scale is logarithmic, so very small earthquakes fall below 0.
 
-### Map
+### Map (`/`)
 
-- **Dots:** size shows magnitude, and color shows depth in three bands: under 70 km, 70–300 km, and 300 km and deeper. Small dots are drawn on top, so that large ones don't cover them.
-- **Hover:** shows the place, time, magnitude and depth.
-- **Selected event:** shows the details of one event, with a link to its USGS page. Click a dot to select it. At first, and after every filter change, the strongest event is selected.
-- **Most active regions:** shows the six regions with the most events for the current filters.
+- Each earthquake is a dot. Dot size represents magnitude; color represents depth in three bands: under 70 km, 70–300 km, and 300 km and deeper. The legend and depth values follow the selected depth unit.
+- Hover over a dot to see its place, time, magnitude and depth. Click it to show the event's details and a link to its USGS page.
+- The strongest matching event is selected when the page first loads and after filters change. A map click selects a different event; changing only display settings keeps that selection.
+- **Most active regions** lists up to six place-derived region names and their counts for the current filters.
 
-Changing the region moves the map to it. Other filters keep your position and zoom. If nothing matches, the page shows "No events match".
+Changing the region moves the map to that region. Other filter changes keep the current map position and zoom. If nothing matches, the page shows "No events match" instead of the map content.
 
-### Statistics (planned)
+### Statistics (`/statistics`)
 
-This page will describe the selected events as a whole:
+All statistics use the same event selection as the filter bar. The page contains:
 
-- number of events, median magnitude, strongest event and median depth
-- charts of events by magnitude and by depth
-- a summary table with the mean, standard deviation, quartiles and extremes
-- a table of the strongest events
+- Four cards: event count, median magnitude, strongest event and median depth.
+- A magnitude distribution in half-magnitude bins, on a logarithmic count axis; bins for magnitude 6 and above are highlighted.
+- A depth distribution in 25-km bins, converted to miles when Miles is selected.
+- A descriptive statistics table for magnitude and depth: mean, standard deviation, minimum, quartiles, median and maximum.
+- A table of up to seven strongest events, ordered by magnitude with earlier events first when magnitudes tie.
 
-See the [mockup](docs/design/statistics_mockup.png) and [issue #5](https://github.com/Bodkens/earthquakes-dashboard/issues/5).
+Dates and depths in the strongest-events table follow the selected time zone and depth unit. Theme colors follow the selected theme. If no events match, the page displays the shared "No events match" message instead of cards and charts.
 
-### Time (planned)
+See the [Statistics page mockup](docs/design/statistics_mockup.png).
 
-This page will show how activity changed over the two months:
+### Time (`/time`)
 
-- average number of events per day, the busiest day and the number of events of magnitude 6 and above
-- events per day with a 7-day average
-- the magnitude of every event over time
-- the cumulative share of released energy
+All cards and charts use the same filtered events. The page shows:
 
-See the [mockup](docs/design/time_mockup.png) and [issue #6](https://github.com/Bodkens/earthquakes-dashboard/issues/6).
+- Cards for average earthquakes per day, the busiest UTC day and the number of magnitude 6+ events.
+- Daily event counts, a trailing seven-day rolling average (shown once seven days are available), and red triangle markers for magnitude 6+ events. Quiet days are retained across the selected date range.
+- One point per event in the magnitude-over-time chart; magnitude 6+ points are highlighted.
+- Cumulative earthquake-energy share over time, calculated from magnitude-derived energy. The chart identifies the strongest event and its share of total energy.
 
-### Settings
+Daily aggregation and chart date coordinates use UTC. Event timestamps shown on chart hover follow the selected time zone. If no events match, the page displays "No events match" instead of cards and charts.
+
+See the [Time page mockup](docs/design/time_mockup.png).
+
+### Settings (`/settings`)
 
 | Setting | Options | Default |
 |---|---|---|
 | Theme | System, Light, Dark | System, which follows your device |
 | Time zone | UTC, My local time | UTC |
-| Units | Kilometers, Miles | Kilometers |
+| Depth units | Kilometers, Miles | Kilometers |
 
-Changes apply right away and are saved in your browser, so they survive a reload. "Reset to defaults" restores the settings without touching the filters.
+Changes apply immediately and are saved in this browser, so they survive a reload. "Reset to defaults" restores the settings without changing the filters. The local time zone is detected by the browser.
 
-The time zone changes only how times are written. Filter dates always use UTC days. Units change depths, but place descriptions such as "142 km W of Neiafu, Tonga" keep the kilometers used by USGS.
+The time zone changes displayed timestamps, not filter dates or daily aggregation; those remain UTC. Units change depths, but place descriptions such as "142 km W of Neiafu, Tonga" retain the kilometers used by USGS.
+
+See the [Settings page mockup](docs/design/settings_mockup.png). The shared controls are shown in the [filter-bar mockup](docs/design/filter_bar_mockup.png).
 
 ## How it works
 
@@ -109,12 +116,16 @@ flowchart LR
     HF[(Hugging Face CSV)] -->|first start| loader[loader.py]
     loader <--> cache[(data/cache)]
     loader -->|clean table| repo[DataRepository]
-    filters[filters store] --> page[Page callback]
-    display[display store] --> page
-    repo -->|select| page
-    page --> stats[stats.py]
-    stats --> page
-    page --> components[Cards and charts]
+    controls[Filter controls] --> filters[filters store]
+    filters --> callback[Page callbacks]
+    settings[Settings controls] --> saved[settings store]
+    saved --> theme[theme.js]
+    theme --> display[display store]
+    display --> callback
+    repo -->|select filtered events| callback
+    callback --> calculations[stats.py]
+    calculations --> callback
+    callback --> components[Cards and charts]
     components --> browser[Browser]
 ```
 
@@ -159,21 +170,29 @@ The app uses these columns:
 | `url` | USGS page of the event |
 | `region` | Added by the app from `place` |
 
-### 3. Selecting events
+### 3. Filtering events and calculating statistics
 
-`DataRepository.select(filters)` returns the events that meet every filter, always as a new table. One page can therefore never change the data seen by another. `get_event(event_id)` returns a single event, which the map uses after a click.
+`Filters.from_store()` turns the shared filter store into a `Filters` value. `DataRepository.select(filters)` applies the inclusive UTC date range, minimum magnitude and selected region, then returns a new table. `World` includes all coordinates; a continent selection calls `region_mask()` in `data/filters.py`, which tests longitude and latitude against the generalized continent outlines. The repository applies this mask but does not contain the outline definitions. `get_event(event_id)` looks up an event selected on the map.
 
-`data/stats.py` calculates from any table of events, including an empty one:
+The continent outlines are deliberately compact approximations, not detailed coastline data. Some coastlines and islands are simplified or omitted. An event outside an outline is not assigned to a continent by nearest-land distance, though a coarse outline may include nearby ocean coordinates. Date-line-spanning areas use separate polygon parts for longitudes on either side of ±180°.
+
+`data/stats.py` contains calculations shared by pages. The event-based functions handle empty selections; `rolling_average()` also handles an empty daily-count series:
 
 | Function | Result | Used by |
 |---|---|---|
-| `strongest_event` | Event with the largest magnitude, the earliest if several tie | Map, Settings |
-| `top_regions` | Regions with the most events | Map |
-| `summary` | Count, mean, deviation, quartiles and extremes | Planned: Statistics |
-| `daily_counts` | Events per UTC day, with 0 for quiet days | Planned: Time |
-| `cumulative_energy` | Energy of each event and the share released so far | Planned: Time |
+| `summary` | Count, mean, standard deviation, minimum, quartiles, median and maximum for magnitude and depth | Statistics |
+| `magnitude_counts` | Counts in 0.5-magnitude intervals, including empty intervals between observed values | Statistics |
+| `depth_counts` | Counts in 25-km intervals, including empty intervals between observed values | Statistics |
+| `strongest_events` | Up to seven events by descending magnitude; earlier events come first when tied | Statistics |
+| `strongest_event` | The largest-magnitude event; the earliest event is returned when magnitudes tie | Map, Time, Settings |
+| `top_regions` | Up to six place-derived region names ordered by event count | Map |
+| `daily_counts` | Events per UTC day, including quiet days; optional start and end dates retain quiet endpoints | Time |
+| `rolling_average` | Trailing daily mean, seven days by default; incomplete windows are missing | Time |
+| `cumulative_energy` | Time-ordered energy in joules and cumulative share from 0 to 1 | Time |
 
-Energy is estimated from magnitude as `E = 10^(1.5 M + 4.8)` joules. One step in magnitude means about 32 times more energy.
+Energy is estimated from magnitude as `E = 10^(1.5 M + 4.8)` joules. One magnitude step represents about 32 times more energy. The Time page uses the `cumulative_energy()` output for its chart and strongest-event share rather than repeating the energy calculation.
+
+The loader derives the `region` text used by `top_regions()` from the end of each event's place description. This place-name grouping is separate from the coordinate-based continent filter.
 
 ### 4. From a filter change to an updated page
 
@@ -183,18 +202,28 @@ In Dash, a callback is a Python function that runs when one of its inputs change
 sequenceDiagram
     actor User
     participant Bar as Filter bar
-    participant Store as filters store
+    participant Filters as filters store
     participant Page as Page callback
     participant Repo as DataRepository
+    participant Settings as Settings page
+    participant Saved as settings store
+    participant Theme as theme.js
+    participant Display as display store
     User->>Bar: Changes a filter
-    Bar->>Store: store_filters()
-    Store->>Page: New values
+    Bar->>Filters: store_filters()
+    Filters->>Page: New filter values
     Page->>Repo: select(filters)
     Repo-->>Page: Matching events
-    Page-->>User: New map and cards
+    Page-->>User: Updated page
+    User->>Settings: Changes display settings
+    Settings->>Saved: Save choices
+    Saved->>Theme: Resolve theme and local time zone
+    Theme->>Display: Update resolved settings
+    Display->>Page: Resolved theme, time zone and units
+    Page-->>User: Updated formatting and charts
 ```
 
-The event count in the bar updates from the same store. Values move in one direction only: controls, store, pages. A page never reads the controls, so it doesn't depend on how the filter bar is built.
+The event count in the filter bar also updates from the filter store. Map, Statistics and Time callbacks read the filters and resolved display settings from their stores, select events from the repository and render the result. Statistics and Time derive all cards and charts from one selection in each callback. Pages do not read filter controls directly.
 
 ### 5. Selecting an event on the map
 
@@ -208,14 +237,14 @@ If only the display settings change, the clicked event stays selected.
 
 Two stores separate what you chose from what it means on your device:
 
-- **`settings`** holds the choices, such as "System" or "My local time". It is saved in the browser's local storage.
-- **`display`** holds the result: dark or light, a time zone such as `Europe/Prague`, and the units.
+- **`settings`** holds the choices: `system`, `light` or `dark`; `utc` or `local`; and `km` or `mi`. It is saved in the browser's local storage.
+- **`display`** holds the resolved values: dark or light, a time-zone name such as `Europe/Prague`, and depth units.
 
-Only the browser knows the device's theme and time zone, so a small script, `assets/theme.js`, turns the first into the second. It runs again when the device theme changes while the app is open. It also loads before the page is drawn, so a dark page doesn't start with a light flash.
+Only the browser knows the device's theme and local time zone, so `assets/theme.js` resolves those settings and updates the display store. It runs again when the device theme changes while the app is open. It also loads before the page is drawn, so a dark page doesn't start with a light flash.
 
-On the server, pages turn the `display` store into a `Display` object, and `components/display.py` uses it to write times and depths. Missing or invalid values fall back to the defaults.
+On the server, pages turn the `display` store into a `Display` object. `components/display.py` formats event timestamps and converts depths; filter dates and daily aggregation remain in UTC. Missing or invalid settings fall back to safe defaults.
 
-Page colors are CSS variables with a light and a dark set. Plotly cannot read them, so figure colors are defined separately in `components/charts.py`.
+Page colors are CSS variables with light and dark values. Plotly cannot read those variables, so chart colors are defined separately in `components/charts.py`. Reusable cards and legends live in `components/cards.py`; the Plotly map and distribution/time figures live in `components/charts.py`.
 
 ## Project structure
 
@@ -224,22 +253,28 @@ src/quakes/
   app.py              startup, the frame around the pages, filter callbacks
   pages/              one module per page: layout and callbacks
     earthquakes.py    Map page
-    statistics.py     Statistics page (placeholder)
-    time_view.py      Time page (placeholder)
+    statistics.py     Statistics page
+    time_view.py      Time page
     settings.py       Settings page
   components/         reusable parts of the pages
     filter_bar.py     filter bar and its default values
-    display.py        theme, time zone and units; text of times and depths
-    cards.py          cards, map legend and the "No events match" message
-    charts.py         Plotly figures and their colors
-  assets/             stylesheet and theme script
+    display.py        theme, time zone and depth units; text formatting
+    cards.py          event and statistic cards, tables, legends, empty state
+    charts.py         map, distribution and time figures; chart colors
+  assets/
+    style.css         shared styles and light/dark theme variables
+    theme.js          applies theme and resolves browser display settings
   data/               data access, no user interface
     loader.py         download, cache and cleaning
-    filters.py        filter values
-    repository.py     all events in memory, selection
-    stats.py          calculations
-tests/                same folders as src/quakes/
-docs/design/          mockup of each page
+    filters.py        filter values and approximate continent outlines
+    repository.py     all events in memory, filtered selection
+    stats.py          shared summary, distribution and time calculations
+tests/
+  components/         tests for reusable components and chart figures
+  data/               tests for loading, filtering, repository and statistics
+  pages/              tests for each page and its callbacks
+  conftest.py         shared sample data and Dash fixtures
+docs/design/          Map, Statistics, Time, Settings and filter-bar mockups
 data/cache/           downloaded dataset, not in git
 ```
 
@@ -254,7 +289,7 @@ uv run pytest -k daily_counts              # tests whose name matches
 uv add PACKAGE                             # add a dependency
 ```
 
-Tests never use the network. They run on a sample of 12 events chosen for edge cases. `test_full_dataset.py` also compares the real dataset with the expected numbers, and is skipped until you have started the app once.
+Tests never use the network. They run on a sample of 12 events chosen for edge cases. Page tests cover filtering, display settings, empty states and chart data. `test_full_dataset.py` also compares the downloaded snapshot with expected counts and statistics; it is skipped until the dataset is available in the cache.
 
 To add a page, create a module in `src/quakes/pages/` that calls `dash.register_page()` with a `path`, `name`, `title` and `order`. It then appears in the navigation. Read `Input("filters", "data")` and `Input("display", "data")` in its callback, and get events from `get_repository().select()`.
 
