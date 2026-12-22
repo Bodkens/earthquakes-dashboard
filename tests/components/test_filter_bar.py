@@ -34,6 +34,16 @@ def test_control_limits() -> None:
     slider: Any = component[bar.MAGNITUDE_ID]
     assert (slider.min, slider.max, slider.step) == (-3, 7, 0.1)
     assert component[bar.REGION_ID].options == list(AREAS)
+    assert list(AREAS) == [
+        "World",
+        "Africa",
+        "Asia",
+        "Europe",
+        "North America",
+        "South America",
+        "Oceania",
+        "Antarctica",
+    ]
 
 
 @pytest.mark.parametrize(

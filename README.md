@@ -45,14 +45,13 @@ The filter bar is above every page except Settings. Its values are kept when you
 |---|---|---|
 | From, To | 22 April to 22 June 2025 | Both days are included, as UTC days |
 | Minimum magnitude | 4.5 | From −3 to 7 in steps of 0.1. The chosen value is included |
-| Region | World | World, North America or United States only |
+| Region | World | World, Africa, Asia, Europe, North America, South America, Oceania or Antarctica |
 
 An event must meet all the filters. The bar shows how many do: 1,005 with the defaults, and all 20,000 at magnitude −3. **Reset** restores the defaults.
 
-- **United States only** covers the 50 states, Puerto Rico and the U.S. Virgin Islands.
-- **North America** covers those events and everything between latitude 14 and 75 and longitude −180 and −50.
+- **Continent filters** use generalized land outlines and representative island polygons. Offshore events outside an outline are not assigned to a continent. The outlines are approximate, especially near coasts and small islands; date-line island groups are represented on both sides.
 
-Below magnitude 4.5, events are recorded mainly in the United States. At lower values, the numbers show where small earthquakes are measured, not where they happen, so don't compare regions.
+Below magnitude 4.5, events are recorded mainly in the United States. At lower values, the dataset mostly reflects where small earthquakes are measured, so continent counts aren't comparable.
 
 Negative magnitudes are not errors. The scale is logarithmic, so very small earthquakes fall below 0.
 

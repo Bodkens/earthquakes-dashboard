@@ -4,24 +4,7 @@ from datetime import date
 
 import pandas as pd
 
-from quakes.data.filters import NORTH_AMERICA, UNITED_STATES, Filters
-
-US_REGIONS = frozenset(
-    {
-        "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado",
-        "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho",
-        "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine",
-        "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi",
-        "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey",
-        "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio",
-        "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
-        "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia",
-        "Washington", "West Virginia", "Wisconsin", "Wyoming",
-        "Puerto Rico", "U.S. Virgin Islands",
-    }
-)  # fmt: skip
-NORTH_AMERICA_LATITUDE = (14, 75)
-NORTH_AMERICA_LONGITUDE = (-180, -50)
+from quakes.data.filters import Filters, region_mask
 
 
 class DataRepository:
@@ -53,17 +36,9 @@ class DataRepository:
         return None if matches.empty else matches.iloc[0].copy()
 
     def _in_area(self, region: str) -> pd.Series:
-        """Return a mask of the events inside an area."""
+        """Return a coordinate mask for the selected geographic region."""
         events = self._events
-        in_us = events["region"].isin(US_REGIONS)
-        if region == UNITED_STATES:
-            return in_us
-        if region == NORTH_AMERICA:
-            in_box = events["latitude"].between(*NORTH_AMERICA_LATITUDE) & events[
-                "longitude"
-            ].between(*NORTH_AMERICA_LONGITUDE)
-            return in_us | in_box
-        return pd.Series(True, index=events.index)
+        return region_mask(events["longitude"], events["latitude"], region)
 
 
 _repository: DataRepository | None = None

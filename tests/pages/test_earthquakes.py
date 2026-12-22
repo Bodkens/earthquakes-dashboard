@@ -30,11 +30,11 @@ def test_default_events(page: ModuleType) -> None:
 
 def test_filters_change_everything(page: ModuleType) -> None:
     """New filters change the map and the cards, and forget the last click."""
-    shown = page.show_events({"min_magnitude": 2, "region": "United States only"})
-    assert len(shown["figure"].data[1].lat) == 5
-    assert shown["figure"].layout.uirevision == "United States only"
-    assert shown["heading"] == "Earthquakes: United States only"
-    assert "Volcano, Hawaii" in str(shown["event"])
+    shown = page.show_events({"min_magnitude": 2, "region": "North America"})
+    assert len(shown["figure"].data[1].lat) == 7
+    assert shown["figure"].layout.uirevision == "North America"
+    assert shown["heading"] == "Earthquakes: North America"
+    assert "Tofino, Canada" in str(shown["event"])
     assert "Japan" not in str(shown["regions"])
     assert shown["click"] is None
 

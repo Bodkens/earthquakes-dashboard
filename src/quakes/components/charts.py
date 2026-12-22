@@ -11,7 +11,16 @@ from quakes.components.display import (
     format_number,
     format_times,
 )
-from quakes.data.filters import NORTH_AMERICA, UNITED_STATES, WORLD
+from quakes.data.filters import (
+    AFRICA,
+    ANTARCTICA,
+    ASIA,
+    EUROPE,
+    NORTH_AMERICA,
+    OCEANIA,
+    SOUTH_AMERICA,
+    WORLD,
+)
 
 # Depths in km at which the second and third band start.
 DEPTH_LIMITS = (70, 300)
@@ -37,8 +46,13 @@ HIGHLIGHT_EXTRA_SIZE = 8
 # Fixed views, because an average of longitudes fails for areas that cross longitude 180.
 VIEWS = {
     WORLD: {"center": {"lat": 15, "lon": 150}, "zoom": 1.15},
-    NORTH_AMERICA: {"center": {"lat": 48, "lon": -110}, "zoom": 2.2},
-    UNITED_STATES: {"center": {"lat": 48, "lon": -120}, "zoom": 2.5},
+    AFRICA: {"center": {"lat": 0, "lon": 20}, "zoom": 1.5},
+    ASIA: {"center": {"lat": 35, "lon": 100}, "zoom": 1.15},
+    EUROPE: {"center": {"lat": 52, "lon": 15}, "zoom": 2.0},
+    NORTH_AMERICA: {"center": {"lat": 45, "lon": -100}, "zoom": 1.3},
+    SOUTH_AMERICA: {"center": {"lat": -15, "lon": -60}, "zoom": 1.4},
+    OCEANIA: {"center": {"lat": -20, "lon": 150}, "zoom": 1.0},
+    ANTARCTICA: {"center": {"lat": -82, "lon": 0}, "zoom": 0.7},
 }
 
 
