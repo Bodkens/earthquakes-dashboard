@@ -12,7 +12,7 @@ from quakes.data.repository import DataRepository
 
 
 def test_page_registration_and_layout(page: ModuleType) -> None:
-    """The Time page is registered and follows the mockup's chart hierarchy."""
+    """The Time page is registered and contains its cards and charts."""
     import dash
 
     registration = dash.page_registry[page.__name__]

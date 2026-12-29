@@ -29,8 +29,8 @@ def test_event_counts(full_events: pd.DataFrame) -> None:
     assert len(repo.select(Filters(min_magnitude=2.5, region=NORTH_AMERICA))) == 1_284
 
 
-def test_statistics_match_mockups(full_events: pd.DataFrame) -> None:
-    """The default selection gives the values shown in docs/design/."""
+def test_default_selection_statistics(full_events: pd.DataFrame) -> None:
+    """The default selection gives the expected statistics."""
     selected = DataRepository(full_events).select(Filters())
     regions = {
         "Indonesia": 95,

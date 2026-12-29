@@ -4,10 +4,6 @@ A web dashboard for exploring a fixed snapshot of 20,000 earthquakes recorded be
 
 It is written in Python with [Plotly Dash](https://dash.plotly.com/) and pandas, and managed with [uv](https://docs.astral.sh/uv/).
 
-![Mockup of the Map page: filter bar, world map, selected event and most active regions](docs/design/map_mockup.png)
-
-*Design mockup of the Map page. The app can differ in small details.*
-
 ## Pages
 
 | Page | Address | What it includes |
@@ -32,8 +28,6 @@ Then open <http://127.0.0.1:8050>.
 The first start installs the dependencies and downloads the dataset. Later starts use the saved copy. The map background always comes from an online service, so it needs a connection even when the data is already saved.
 
 `uv run quakes` starts Dash in debug mode, which is meant for development on your own computer and not for a public server.
-
-In VS Code, the launch configuration "uv: run quakes" starts the app with the debugger.
 
 ## Using the dashboard
 
@@ -76,8 +70,6 @@ All statistics use the same event selection as the filter bar. The page contains
 
 Dates and depths in the strongest-events table follow the selected time zone and depth unit. Theme colors follow the selected theme. If no events match, the page displays the shared "No events match" message instead of cards and charts.
 
-See the [Statistics page mockup](docs/design/statistics_mockup.png).
-
 ### Time (`/time`)
 
 All cards and charts use the same filtered events. The page shows:
@@ -88,8 +80,6 @@ All cards and charts use the same filtered events. The page shows:
 - Cumulative earthquake-energy share over time, calculated from magnitude-derived energy. The chart identifies the strongest event and its share of total energy.
 
 Daily aggregation and chart date coordinates use UTC. Event timestamps shown on chart hover follow the selected time zone. If no events match, the page displays "No events match" instead of cards and charts.
-
-See the [Time page mockup](docs/design/time_mockup.png).
 
 ### Settings (`/settings`)
 
@@ -102,8 +92,6 @@ See the [Time page mockup](docs/design/time_mockup.png).
 Changes apply immediately and are saved in this browser, so they survive a reload. "Reset to defaults" restores the settings without changing the filters. The local time zone is detected by the browser.
 
 The time zone changes displayed timestamps, not filter dates or daily aggregation; those remain UTC. Units change depths, but place descriptions such as "142 km W of Neiafu, Tonga" retain the kilometers used by USGS.
-
-See the [Settings page mockup](docs/design/settings_mockup.png). The shared controls are shown in the [filter-bar mockup](docs/design/filter_bar_mockup.png).
 
 ## How it works
 
@@ -274,7 +262,6 @@ tests/
   data/               tests for loading, filtering, repository and statistics
   pages/              tests for each page and its callbacks
   conftest.py         shared sample data and Dash fixtures
-docs/design/          Map, Statistics, Time, Settings and filter-bar mockups
 data/cache/           downloaded dataset, not in git
 ```
 
@@ -292,8 +279,6 @@ uv add PACKAGE                             # add a dependency
 Tests never use the network. They run on a sample of 12 events chosen for edge cases. Page tests cover filtering, display settings, empty states and chart data. `test_full_dataset.py` also compares the downloaded snapshot with expected counts and statistics; it is skipped until the dataset is available in the cache.
 
 To add a page, create a module in `src/quakes/pages/` that calls `dash.register_page()` with a `path`, `name`, `title` and `order`. It then appears in the navigation. Read `Input("filters", "data")` and `Input("display", "data")` in its callback, and get events from `get_repository().select()`.
-
-The full conventions for code, data and tests are in [CLAUDE.md](CLAUDE.md).
 
 ## Troubleshooting
 

@@ -30,7 +30,7 @@ def test_layout(page: ModuleType) -> None:
 
 
 def test_default_statistics(page: ModuleType) -> None:
-    """The default filters show six events and both mockup distribution panels."""
+    """The default filters show six events and both distribution panels."""
     shown = page.show_statistics(None)
     assert shown["hidden"] is False
     assert shown["message"] is None
