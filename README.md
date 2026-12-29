@@ -4,6 +4,10 @@ A web dashboard for exploring a fixed snapshot of 20,000 earthquakes recorded be
 
 It is written in Python with [Plotly Dash](https://dash.plotly.com/) and pandas, and managed with [uv](https://docs.astral.sh/uv/).
 
+![Mockup of the Map page: filter bar, world map, selected event and most active regions](pictures/map_mockup.png)
+
+*Design mockup of the Map page. The app can differ in small details.*
+
 ## Pages
 
 | Page | Address | What it includes |
@@ -70,6 +74,8 @@ All statistics use the same event selection as the filter bar. The page contains
 
 Dates and depths in the strongest-events table follow the selected time zone and depth unit. Theme colors follow the selected theme. If no events match, the page displays the shared "No events match" message instead of cards and charts.
 
+See the [Statistics page mockup](pictures/statistics_mockup.png).
+
 ### Time (`/time`)
 
 All cards and charts use the same filtered events. The page shows:
@@ -80,6 +86,8 @@ All cards and charts use the same filtered events. The page shows:
 - Cumulative earthquake-energy share over time, calculated from magnitude-derived energy. The chart identifies the strongest event and its share of total energy.
 
 Daily aggregation and chart date coordinates use UTC. Event timestamps shown on chart hover follow the selected time zone. If no events match, the page displays "No events match" instead of cards and charts.
+
+See the [Time page mockup](pictures/time_mockup.png).
 
 ### Settings (`/settings`)
 
@@ -92,6 +100,8 @@ Daily aggregation and chart date coordinates use UTC. Event timestamps shown on 
 Changes apply immediately and are saved in this browser, so they survive a reload. "Reset to defaults" restores the settings without changing the filters. The local time zone is detected by the browser.
 
 The time zone changes displayed timestamps, not filter dates or daily aggregation; those remain UTC. Units change depths, but place descriptions such as "142 km W of Neiafu, Tonga" retain the kilometers used by USGS.
+
+See the [Settings page mockup](pictures/settings_mockup.png). The shared controls are shown in the [filter-bar mockup](pictures/filter_bar_mockup.png).
 
 ## How it works
 
@@ -262,6 +272,7 @@ tests/
   data/               tests for loading, filtering, repository and statistics
   pages/              tests for each page and its callbacks
   conftest.py         shared sample data and Dash fixtures
+pictures/             Map, Statistics, Time, Settings and filter-bar mockups
 data/cache/           downloaded dataset, not in git
 ```
 
