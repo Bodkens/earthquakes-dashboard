@@ -21,9 +21,9 @@ It is written in Python with [Plotly Dash](https://dash.plotly.com/) and pandas,
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and an internet connection. The project requires Python 3.12 or newer. uv uses version 3.13, set in `.python-version`, and can download it if you don't have it.
 
+Open a terminal in the project folder and run:
+
 ```bash
-git clone https://github.com/Bodkens/earthquakes-dashboard.git
-cd earthquakes-dashboard
 uv run quakes
 ```
 
@@ -273,7 +273,7 @@ tests/
   pages/              tests for each page and its callbacks
   conftest.py         shared sample data and Dash fixtures
 pictures/             Map, Statistics, Time, Settings and filter-bar mockups
-data/cache/           downloaded dataset, not in git
+data/cache/           downloaded dataset, created on the first start
 ```
 
 Each layer has one job. Pages get data from `data` and pass it to `components`. Components only draw what they receive, and neither `data` nor `components` knows about the pages.
